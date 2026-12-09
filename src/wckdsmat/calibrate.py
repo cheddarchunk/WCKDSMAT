@@ -7,9 +7,10 @@ Implements the method of Sanchez et al., Interspeech 2026, section 3.3:
 1. Convert every axis to isotropic pixels (x*W, y*H, z*W). Input from
    ``wckdsmat.extract`` is already in pixels.
 2. Per-frame scale from the outer-canthal distance:
-   ``s(t) = eye_distance_mm / d_eye(t)``. ``scale_mode = "eye_2d"`` (the
-   published method) uses the image-plane distance. ``"eye_3d"`` also uses
-   the depth difference, so the scale does not change when the head turns.
+   ``s(t) = eye_distance_mm / d_eye(t)``. ``scale_mode = "eye_3d"`` (the
+   default) uses the 3D distance between the corners, so the scale does not
+   change when the head turns. ``"eye_2d"`` (the published method) uses the
+   image-plane distance, which shrinks by cos(yaw) when the head turns.
 3. Depth scale: ``z_scale = "global_median"`` (published, s_z = median s(t))
    or ``"per_frame"`` (s(t) on all three axes).
 4. Optionally flip z so it increases toward the camera, then subtract one
@@ -44,7 +45,7 @@ NORMALIZED_MAX = 1.5    # |x| above this cannot be a 0-1 coordinate
 class CalibrateReport:
     source: str = ""
     units: str = "face"                       # "mm" or "face"
-    scale_mode: str = "eye_2d"
+    scale_mode: str = "eye_3d"
     z_scale: str = "global_median"
     scale_center: str = "head_centroid"
     eye_distance_mm: float | None = None
@@ -128,7 +129,7 @@ def calibrate(df: pd.DataFrame, cfg: Config, *, eye_distance_mm: float | None = 
     px = {n: a * np.array(ppu) for n, a in raw.items()}
 
     # 2. per-frame scale from the eye distance
-    mode = c.get("scale_mode", "eye_2d")
+    mode = c.get("scale_mode", "eye_3d")
     d = px[eye_a] - px[eye_b]
     eye = np.hypot(d[:, 0], d[:, 1]) if mode == "eye_2d" else np.linalg.norm(d, axis=1)
     eye[~(eye > 0)] = np.nan

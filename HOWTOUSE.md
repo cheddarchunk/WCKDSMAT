@@ -103,7 +103,12 @@ Alternatives:
 - Omit both and you get face units.
 - `--allow-face-units` (with `--eye-table`) calibrates files missing from the table in face units instead of failing.
 
-Calibration follows the published method (§3.3 of the paper): a per-frame scale from the eye-corner distance in the image, and one global depth scale. The default config also scales about the head centroid, so jitter in the scale doesn't show up as head movement. One option to know about: `scale_mode = "eye_3d"` in the config uses the 3D eye distance instead, which isn't fooled by head turns (section 9).
+Calibration follows the published method (§3.3 of the paper), a per-frame scale from the eye-corner distance and one global depth scale, with two improvements on by default:
+
+- **The 3D eye distance** (`scale_mode = "eye_3d"`). The published method measures the eye corners in the image plane, so when the head turns the corners look closer together and every distance in that frame is overstated by 1/cos(yaw): 6% at 20°, 15% at 30°, 41% at 45°. The 3D distance includes Face Mesh's depth and stays put: within 1% up to 40° of turn in 79 children. Against motion capture in adults, who barely turn, both give the same error (1.99 mm).
+- **Scaling about the head centroid**, so jitter in the scale doesn't show up as head movement.
+
+To reproduce the paper exactly, use `--preset interspeech2026` or set `scale_mode = "eye_2d"` (section 9).
 
 ### Preprocess: remove head motion, then filter
 
@@ -275,7 +280,7 @@ Derived: `JAW_MID` (mean of LJ, RJ), `IMLL` (MLL − JAW_MID), and `HEAD_CENTROI
 | `preprocess.ref_frame` | 0 | frame whose head pose is the reference |
 | `preprocess.anchor_mode` | `"fixed"` | `"adaptive"` keeps going when a head point is briefly lost |
 | `preprocess.max_interp_gap_frames` | 5 | longest tracking dropout that gets filled |
-| `calibrate.scale_mode` | `"eye_2d"` | `"eye_3d"`: scale unaffected by head turns |
+| `calibrate.scale_mode` | `"eye_3d"` | `"eye_2d"` is the published variant (overstated by 1/cos(yaw) when the head turns) |
 | `calibrate.scale_center` | `"head_centroid"` | `"image_origin"` is the published variant |
 | `kinematics.derivative` | `"time"` | `"frame"` for per-frame units |
 | `extract.include_iris` | `false` | also track the 10 iris points |

@@ -10,6 +10,12 @@ All notable changes to WCKDSMAT. Versions follow [semantic versioning](https://s
 
 *(Add changes here as you make them; move them under a version number when you release.)*
 
+## 1.1.0 (2026-12-09)
+
+### Changed
+- **Calibration uses the 3D eye distance by default** (`calibrate.scale_mode = "eye_3d"` in the speech preset). The published image-plane distance (`eye_2d`) shrinks when the head turns, which overstates every distance in the frame by 1/cos(yaw): 8% at 20–30° and 20% at 30–40° in 79 POLO-R children. With `eye_3d` the error stays under 1% up to 40°. Against motion capture on the 116 validation segments both give the same error (1.994 vs 1.992 mm), so nothing is lost for adults who face the camera.
+- **Results change** for any recording where the head turns. To keep 1.0.0 output, set `scale_mode = "eye_2d"` in your config. The `interspeech2026` preset is unchanged and still reproduces the paper.
+
 ## 1.0.0 (2026-11-26)
 
 First public release, consolidated from the research pipeline behind Sanchez et al., Interspeech 2026.

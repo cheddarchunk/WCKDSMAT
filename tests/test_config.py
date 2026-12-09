@@ -125,6 +125,10 @@ def test_lp_derived_point_needs_preserved_inputs(tmp_path):
         load_config(write(tmp_path, "[[derived]]\nname = 'LIP_C'\nop = 'mean'\nof = ['MLL', 'MUL']\nspace = 'lp'\n"))
 
 
+def test_speech_preset_uses_3d_eye_distance():
+    assert load_config().calibrate["scale_mode"] == "eye_3d"
+
+
 def test_interspeech2026_preset_reproduces_paper_settings():
     cfg = load_config(preset="interspeech2026")
     assert cfg.preprocess["lowpass_hz"] == 7.125
